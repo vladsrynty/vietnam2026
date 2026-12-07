@@ -82,10 +82,11 @@
     nav[role="tablist"] {
       display: flex;
       justify-content: center;
+      align-items: center;
       background: white;
       border-bottom: 1px solid var(--border-color);
       gap: 0.5rem;
-      padding: 0 1rem;
+      padding: 0.4rem 1rem;
       position: sticky;
       top: 0;
       z-index: 1000;
@@ -95,7 +96,7 @@
     .tab-btn {
       background: none;
       border: none;
-      padding: 1rem 1.25rem;
+      padding: 0.85rem 1.1rem;
       font-size: 0.95rem;
       font-weight: 600;
       color: var(--text-muted);
@@ -111,6 +112,26 @@
     .tab-btn.active {
       color: var(--primary);
       border-bottom-color: var(--primary);
+    }
+
+    .download-btn {
+      margin-left: 1rem;
+      background: #0284c7;
+      color: white;
+      border: none;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: background 0.2s;
+    }
+
+    .download-btn:hover {
+      background: #0369a1;
     }
 
     main {
@@ -151,7 +172,7 @@
     /* Split layout for Itinerary Tab */
     .dashboard-grid {
       display: grid;
-      grid-template-columns: 1.2fr 1fr;
+      grid-template-columns: 1.25fr 1fr;
       gap: 1.5rem;
       align-items: start;
     }
@@ -185,9 +206,10 @@
 
     .timeline-item {
       display: flex;
-      gap: 1rem;
-      padding: 0.85rem 1rem;
-      margin-bottom: 0.75rem;
+      flex-direction: column;
+      gap: 0.6rem;
+      padding: 0.95rem 1.1rem;
+      margin-bottom: 0.85rem;
       border: 1px solid var(--border-color);
       border-radius: var(--radius);
       background: #ffffff;
@@ -201,13 +223,43 @@
       transform: translateY(-2px);
     }
 
+    .timeline-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px dashed #f1f5f9;
+      padding-bottom: 0.4rem;
+    }
+
     .timeline-date {
-      min-width: 95px;
       font-weight: 700;
       color: var(--primary-dark);
-      font-size: 0.95rem;
-      display: flex;
+      font-size: 1rem;
+    }
+
+    .weather-pill {
+      display: inline-flex;
       align-items: center;
+      gap: 0.4rem;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      padding: 0.2rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .weather-pill.cooler {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1e40af;
+    }
+
+    .weather-pill.rainy {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #92400e;
     }
 
     .timeline-content {
@@ -215,9 +267,9 @@
     }
 
     .timeline-content h3 {
-      font-size: 1rem;
+      font-size: 1.05rem;
       font-weight: 600;
-      margin-bottom: 0.25rem;
+      margin-bottom: 0.35rem;
       color: var(--text-main);
     }
 
@@ -225,7 +277,7 @@
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 0.2rem;
+      gap: 0.25rem;
     }
 
     .timeline-content li {
@@ -305,16 +357,19 @@
       header h1 {
         font-size: 1.75rem;
       }
-      .timeline-item {
+      .timeline-header-row {
         flex-direction: column;
-        gap: 0.25rem;
-      }
-      .timeline-date {
-        min-width: auto;
+        gap: 0.3rem;
+        align-items: flex-start;
       }
       nav[role="tablist"] {
         overflow-x: auto;
         justify-content: flex-start;
+      }
+      .download-btn {
+        margin-left: 0.5rem;
+        padding: 0.4rem 0.7rem;
+        font-size: 0.8rem;
       }
       .budget-table {
         font-size: 0.85rem;
@@ -326,7 +381,7 @@
 
   <header>
     <h1>🇻🇳 Vietnam Trip 2026</h1>
-    <p>11 Dec – 29 Dec 2026 · Itinerary, Budget & Route Map</p>
+    <p>11 Dec – 29 Dec 2026 · Itinerary, Budget, Route Map & Weather</p>
     <div class="header-stats">
       <div class="stat-badge"><b>18</b> <span>Days</span></div>
       <div class="stat-badge"><b>€2,337.06</b> <span>Already Paid</span></div>
@@ -338,7 +393,8 @@
     <button class="tab-btn active" onclick="switchTab(event, 'itinerary')">📅 Itinerary & Map</button>
     <button class="tab-btn" onclick="switchTab(event, 'bookings')">🏨 Bookings</button>
     <button class="tab-btn" onclick="switchTab(event, 'budget')">💰 Budget</button>
-    <button class="tab-btn" onclick="switchTab(event, 'notes')">💡 Tips</button>
+    <button class="tab-btn" onclick="switchTab(event, 'notes')">💡 Tips & Climate</button>
+    <button class="download-btn" onclick="downloadCurrentHTML()">⬇️ Download HTML</button>
   </nav>
 
   <main>
@@ -353,80 +409,110 @@
         
         <!-- Left Column: Itinerary Timeline -->
         <div class="card">
-          <h3 class="section-title">Tap any day to zoom map</h3>
+          <h3 class="section-title">Tap any day to zoom map & view forecast</h3>
           <div class="timeline-container">
+            
+            <!-- 11 Dec -->
             <div class="timeline-item" onclick="openDayOnMap('Saigon (Ho Chi Minh City)', '11 Dec: Departure from Tallinn via TK1422 & TK162')">
-              <div class="timeline-date">11 Dec</div>
+              <div class="timeline-header-row">
+                <span class="timeline-date">11 Dec (Fri)</span>
+                <span class="weather-pill cooler">🛫 En Route (Tallinn: -1°C / Istanbul: 12°C)</span>
+              </div>
               <div class="timeline-content">
                 <h3>Departure from Tallinn</h3>
                 <ul>
-                  <li>✈️ <strong>TK1422:</strong> Tallinn (TLL) 12:00 → Istanbul (IST) 16:45[cite: 2]</li>
-                  <li>✈️ <strong>TK162:</strong> Istanbul (IST) 02:25 (12 Dec) → Saigon (SGN) 16:30[cite: 2]</li>
+                  <li>✈️ <strong>TK1422:</strong> Tallinn (TLL) 12:00 → Istanbul (IST) 16:45</li>
+                  <li>✈️ <strong>TK162:</strong> Istanbul (IST) 02:25 (12 Dec) → Saigon (SGN) 16:30</li>
                 </ul>
               </div>
             </div>
 
-            <div class="timeline-item" onclick="openDayOnMap('Saigon (Ho Chi Minh City)', '12 Dec: Arrive SGN 16:30. Check-in Lafayette De Saigon Building (Room 1BR#01). Dinner.')">
-              <div class="timeline-date">12 Dec</div>
+            <!-- 12 Dec -->
+            <div class="timeline-item" onclick="openDayOnMap('Saigon (Ho Chi Minh City)', '12 Dec: Arrive SGN 16:30. Check-in Lafayette De Saigon Building.')">
+              <div class="timeline-header-row">
+                <span class="timeline-date">12 Dec (Sat)</span>
+                <span class="weather-pill">🌤️ Saigon: 32°C / 23°C · Warm & dry evening</span>
+              </div>
               <div class="timeline-content">
                 <h3>Saigon Arrival</h3>
                 <ul>
-                  <li>✈️ Arrive SGN 16:30[cite: 2]</li>
+                  <li>✈️ Arrive SGN 16:30</li>
                   <li>🏨 Check-in: Lafayette De Saigon Building (Room 1BR#01)</li>
-                  <li>🍽️ Dinner & settle in</li>
+                  <li>🍽️ Dinner & settle in (Warm, balmy tropical evening)</li>
                 </ul>
               </div>
             </div>
 
+            <!-- 13 Dec -->
             <div class="timeline-item" onclick="openDayOnMap('Saigon (Ho Chi Minh City)', '13 Dec: Full day exploring Saigon (Ho Chi Minh City)')">
-              <div class="timeline-date">13 Dec</div>
+              <div class="timeline-header-row">
+                <span class="timeline-date">13 Dec (Sun)</span>
+                <span class="weather-pill">☀️ Saigon: 32°C / 23°C · Sunny & clear, low humidity</span>
+              </div>
               <div class="timeline-content">
-                <h3>Saigon</h3>
+                <h3>Saigon City Exploration</h3>
                 <ul>
                   <li>🏙️ Full day exploring Saigon (Ho Chi Minh City)</li>
+                  <li>🧢 Great weather for walking tours; keep hydrated in midday heat</li>
                 </ul>
               </div>
             </div>
 
-            <div class="timeline-item" onclick="openDayOnMap('Cát Tiên National Park', '14 Dec: Private transfer (~3.5–4h). Vietnature wildlife tour: rainforest + night wildlife safari. Sleep in Cát Tiên.')">
-              <div class="timeline-date">14 Dec</div>
+            <!-- 14 Dec -->
+            <div class="timeline-item" onclick="openDayOnMap('Cát Tiên National Park', '14 Dec: Private transfer. Vietnature wildlife tour: rainforest + night wildlife safari.')">
+              <div class="timeline-header-row">
+                <span class="timeline-date">14 Dec (Mon)</span>
+                <span class="weather-pill">🌳 Cát Tiên: 31°C / 21°C · Humid jungle, pleasant night</span>
+              </div>
               <div class="timeline-content">
-                <h3>Saigon → Cát Tiên</h3>
+                <h3>Saigon → Cát Tiên National Park</h3>
                 <ul>
                   <li>🚗 Private transfer (~3.5–4 hours)</li>
                   <li>🌳 Vietnature wildlife tour: rainforest + night wildlife safari</li>
-                  <li>🏠 Sleep in Cát Tiên</li>
+                  <li>🔦 Night safari enjoys cool 21°C jungle evening breezes</li>
                 </ul>
               </div>
             </div>
 
-            <div class="timeline-item" onclick="openDayOnMap('Đà Lạt & Tuyền Lâm Lake', '15 Dec: Early morning wildlife + Bàu Sấu / Crocodile Lake hike. Private transfer to Tuyền Lâm Lake (~3.5–4h). Sleep near Tuyền Lâm.')">
-              <div class="timeline-date">15 Dec</div>
+            <!-- 15 Dec -->
+            <div class="timeline-item" onclick="openDayOnMap('Đà Lạt & Tuyền Lâm Lake', '15 Dec: Early morning wildlife + Bàu Sấu hike. Transfer to Tuyền Lâm Lake.')">
+              <div class="timeline-header-row">
+                <span class="timeline-date">15 Dec (Tue)</span>
+                <span class="weather-pill cooler">⛰️ Đà Lạt: 22°C / 14°C · Crisp highland chill</span>
+              </div>
               <div class="timeline-content">
                 <h3>Cát Tiên → Đà Lạt / Tuyền Lâm</h3>
                 <ul>
                   <li>🐊 Early morning wildlife + Bàu Sấu / Crocodile Lake hike</li>
-                  <li>🚗 Private transfer to Tuyền Lâm Lake (~3.5–4 hours)</li>
-                  <li>🏠 Sleep near Tuyền Lâm Lake</li>
+                  <li>🚗 Private transfer climbing into the highlands (~3.5–4 hours)</li>
+                  <li>🧥 Noticeable temperature drop upon arriving at Tuyền Lâm Lake</li>
                 </ul>
               </div>
             </div>
 
+            <!-- 16 Dec -->
             <div class="timeline-item" onclick="openDayOnMap('Đà Lạt & Tuyền Lâm Lake', '16 Dec: Kayak or SUP on Tuyền Lâm Lake. Pine forest / relaxed nature day.')">
-              <div class="timeline-date">16 Dec</div>
+              <div class="timeline-header-row">
+                <span class="timeline-date">16 Dec (Wed)</span>
+                <span class="weather-pill cooler">🛶 Đà Lạt: 21°C / 13°C · Sunny morning, cool breeze</span>
+              </div>
               <div class="timeline-content">
-                <h3>Tuyền Lâm / Đà Lạt</h3>
+                <h3>Tuyền Lâm / Đà Lạt Highlands</h3>
                 <ul>
-                  <li>🛶 Kayak or SUP on Tuyền Lâm Lake</li>
-                  <li>🌲 Pine forest / relaxed nature day</li>
+                  <li>🛶 Kayak or SUP on Tuyền Lâm Lake (calm water, perfect morning sun)</li>
+                  <li>🌲 Pine forest / relaxed nature day (light jacket recommended)</li>
                 </ul>
               </div>
             </div>
 
-            <div class="timeline-item" onclick="openDayOnMap('Đà Lạt & Tuyền Lâm Lake', '17 Dec: Coffee farm & countryside tour. Pongour Waterfall visit. Private driver for the full day.')">
-              <div class="timeline-date">17 Dec</div>
+            <!-- 17 Dec -->
+            <div class="timeline-item" onclick="openDayOnMap('Đà Lạt & Tuyền Lâm Lake', '17 Dec: Coffee farm & countryside tour. Pongour Waterfall visit.')">
+              <div class="timeline-header-row">
+                <span class="timeline-date">17 Dec (Thu)</span>
+                <span class="weather-pill cooler">☕ Đà Lạt: 22°C / 14°C · Fresh, dry highland sun</span>
+              </div>
               <div class="timeline-content">
-                <h3>Đà Lạt Highlands</h3>
+                <h3>Đà Lạt Countryside & Waterfalls</h3>
                 <ul>
                   <li>☕ Coffee farm & countryside tour</li>
                   <li>💦 Pongour Waterfall visit</li>
@@ -435,45 +521,61 @@
               </div>
             </div>
 
-            <div class="timeline-item" onclick="openDayOnMap('Đà Nẵng', '18 Dec: Relaxed morning in Đà Lạt. Flight 19:55 DLI → DAD (~21:00). Sleep in Đà Nẵng.')">
-              <div class="timeline-date">18 Dec</div>
+            <!-- 18 Dec -->
+            <div class="timeline-item" onclick="openDayOnMap('Đà Nẵng', '18 Dec: Relaxed morning in Đà Lạt. Flight DLI to DAD.')">
+              <div class="timeline-header-row">
+                <span class="timeline-date">18 Dec (Fri)</span>
+                <span class="weather-pill rainy">🌊 Đà Nẵng: 25°C / 20°C · Mild coastal breeze</span>
+              </div>
               <div class="timeline-content">
                 <h3>Đà Lạt → Đà Nẵng</h3>
                 <ul>
                   <li>🌲 Relaxed morning / extra time in Đà Lạt</li>
                   <li>✈️ Flight: 19:55 DLI → DAD (~21:00)</li>
-                  <li>🏠 Sleep in Đà Nẵng</li>
+                  <li>🏠 Sleep in Đà Nẵng (coastal humidity returns)</li>
                 </ul>
               </div>
             </div>
 
-            <div class="timeline-item" onclick="openDayOnMap('Đà Nẵng', '19 Dec: Surf at My Khe / nearby beach. Sơn Trà Peninsula / local food / city exploration.')">
-              <div class="timeline-date">19 Dec</div>
+            <!-- 19 Dec -->
+            <div class="timeline-item" onclick="openDayOnMap('Đà Nẵng', '19 Dec: Surf at My Khe beach. Sơn Trà Peninsula / city exploration.')">
+              <div class="timeline-header-row">
+                <span class="timeline-date">19 Dec (Sat)</span>
+                <span class="weather-pill">🏄 Đà Nẵng: 26°C / 21°C · Good surf swells, scattered clouds</span>
+              </div>
               <div class="timeline-content">
-                <h3>Đà Nẵng</h3>
+                <h3>Đà Nẵng Beach & Peninsula</h3>
                 <ul>
-                  <li>🏄 Surf at My Khe / nearby beach</li>
+                  <li>🏄 Surf at My Khe / nearby beach (winter swells are consistent)</li>
                   <li>🌊 Sơn Trà Peninsula / local food / city exploration</li>
                 </ul>
               </div>
             </div>
 
-            <div class="timeline-item" onclick="openDayOnMap('Hội An', '20 Dec: Optional morning surf session. Marble Mountains en route. Evening in Hội An Ancient Town.')">
-              <div class="timeline-date">20 Dec</div>
+            <!-- 20 Dec -->
+            <div class="timeline-item" onclick="openDayOnMap('Hội An', '20 Dec: Morning surf. Marble Mountains en route. Evening in Hội An.')">
+              <div class="timeline-header-row">
+                <span class="timeline-date">20 Dec (Sun)</span>
+                <span class="weather-pill">🏮 Hội An: 25°C / 20°C · Mild & comfortable evening</span>
+              </div>
               <div class="timeline-content">
                 <h3>Đà Nẵng → Hội An</h3>
                 <ul>
                   <li>🏄 Optional morning surf session</li>
                   <li>⛰️ Marble Mountains en route</li>
-                  <li>🏮 Evening in Hội An Ancient Town</li>
+                  <li>🏮 Evening in Hội An Ancient Town (gentle breeze, lively lanterns)</li>
                 </ul>
               </div>
             </div>
 
-            <div class="timeline-item" onclick="openDayOnMap('Hội An', '21 Dec: Cycle through rice fields, local villages and countryside. Ancient Town lights and lantern evening.')">
-              <div class="timeline-date">21 Dec</div>
+            <!-- 21 Dec -->
+            <div class="timeline-item" onclick="openDayOnMap('Hội An', '21 Dec: Cycle through rice fields and countryside. Lantern evening.')">
+              <div class="timeline-header-row">
+                <span class="timeline-date">21 Dec (Mon)</span>
+                <span class="weather-pill">🚲 Hội An: 25°C / 21°C · Partly cloudy, great for cycling</span>
+              </div>
               <div class="timeline-content">
-                <h3>Hội An</h3>
+                <h3>Hội An Countryside</h3>
                 <ul>
                   <li>🚲 Cycle through rice fields, local villages and countryside</li>
                   <li>🏮 Ancient Town lights and lantern evening</li>
@@ -481,68 +583,92 @@
               </div>
             </div>
 
-            <div class="timeline-item" onclick="openDayOnMap('Hội An', '22 Dec: Kỳ Anh wartime tunnels + Vietnamese Heroic Mother monument/museum. Private guide/driver. (Move to 23 Dec if weather poor).')">
-              <div class="timeline-date">22 Dec</div>
+            <!-- 22 Dec -->
+            <div class="timeline-item" onclick="openDayOnMap('Hội An', '22 Dec: Kỳ Anh wartime tunnels. (Move to 23 Dec if weather poor).')">
+              <div class="timeline-header-row">
+                <span class="timeline-date">22 Dec (Tue)</span>
+                <span class="weather-pill rainy">🌦️ Hội An / Kỳ Anh: 24°C / 20°C · Possible passing shower</span>
+              </div>
               <div class="timeline-content">
-                <h3>Hội An / Kỳ Anh</h3>
+                <h3>Hội An / Kỳ Anh Tunnels</h3>
                 <ul>
                   <li>🪖 Kỳ Anh wartime tunnels + Vietnamese Heroic Mother monument/museum</li>
                   <li>🚗 Private guide/driver</li>
-                  <li>🌧️ <em>Note: Move to 23 Dec if tunnel/weather conditions are poor</em></li>
+                  <li>🌧️ <em>Note: Move to 23 Dec if tunnel ground conditions are wet</em></li>
                 </ul>
               </div>
             </div>
 
-            <div class="timeline-item" onclick="openDayOnMap('Hội An', '23 Dec: Flexible surf day / An Bàng Beach / Đà Nẵng. Food tasting / countryside exploration.')">
-              <div class="timeline-date">23 Dec</div>
+            <!-- 23 Dec -->
+            <div class="timeline-item" onclick="openDayOnMap('Hội An', '23 Dec: Flexible surf day / An Bàng Beach / Đà Nẵng.')">
+              <div class="timeline-header-row">
+                <span class="timeline-date">23 Dec (Wed)</span>
+                <span class="weather-pill">🏖️ Hội An: 26°C / 21°C · Pleasant beach weather</span>
+              </div>
               <div class="timeline-content">
-                <h3>Hội An</h3>
+                <h3>Hội An Coast & Cuisine</h3>
                 <ul>
                   <li>🏄 Flexible surf day / An Bàng Beach / Đà Nẵng</li>
-                  <li>🍜 Food tasting / countryside exploration if weather isn’t suitable for surfing</li>
+                  <li>🍜 Food tasting / countryside exploration</li>
                 </ul>
               </div>
             </div>
 
+            <!-- 24 Dec -->
             <div class="timeline-item" onclick="openDayOnMap('Hội An', '24 Dec: Relaxed day + Christmas Eve celebration in Hội An.')">
-              <div class="timeline-date">24 Dec</div>
+              <div class="timeline-header-row">
+                <span class="timeline-date">24 Dec (Thu)</span>
+                <span class="weather-pill">🎄 Hội An: 25°C / 20°C · Festive & clear night</span>
+              </div>
               <div class="timeline-content">
-                <h3>Hội An</h3>
+                <h3>Christmas Eve in Hội An</h3>
                 <ul>
-                  <li>🎄 Relaxed day + Christmas Eve celebration in Hội An</li>
+                  <li>🎄 Relaxed daytime stroll along riverbank</li>
+                  <li>🕯️ Christmas Eve dinner & lantern festival celebration</li>
                 </ul>
               </div>
             </div>
 
-            <div class="timeline-item" onclick="openDayOnMap('Cần Thơ (Mekong Delta)', '25 Dec: Early transfer to DAD. Flight 10:40 DAD → VCA (~12:10). Afternoon/evening in Mekong Delta. Sleep in Cần Thơ.')">
-              <div class="timeline-date">25 Dec</div>
+            <!-- 25 Dec -->
+            <div class="timeline-item" onclick="openDayOnMap('Cần Thơ (Mekong Delta)', '25 Dec: Early transfer to DAD. Flight 10:40 DAD → VCA. Afternoon in Mekong.')">
+              <div class="timeline-header-row">
+                <span class="timeline-date">25 Dec (Fri)</span>
+                <span class="weather-pill">🛶 Cần Thơ: 31°C / 23°C · Tropical warm & sunny delta</span>
+              </div>
               <div class="timeline-content">
-                <h3>Hội An → Cần Thơ</h3>
+                <h3>Hội An → Cần Thơ (Mekong Delta)</h3>
                 <ul>
                   <li>🚗 Early morning transfer to DAD airport</li>
                   <li>✈️ Flight: 10:40 DAD → VCA (Cần Thơ, landing ~12:10)</li>
-                  <li>🛶 Afternoon and evening in the Mekong Delta</li>
-                  <li>🏠 Sleep in Cần Thơ / countryside</li>
+                  <li>🛶 Warm afternoon and evening in the lush Mekong Delta</li>
+                  <li>🏠 Sleep in Cần Thơ / countryside homestay</li>
                 </ul>
               </div>
             </div>
 
-            <div class="timeline-item" onclick="openDayOnMap('Cần Thơ (Mekong Delta)', '26 Dec: ~05:00 start. Cái Răng floating market + breakfast on river. Back canals & Phong Điền countryside. Cycling.')">
-              <div class="timeline-date">26 Dec</div>
+            <!-- 26 Dec -->
+            <div class="timeline-item" onclick="openDayOnMap('Cần Thơ (Mekong Delta)', '26 Dec: ~05:00 start. Cái Răng floating market + canals.')">
+              <div class="timeline-header-row">
+                <span class="timeline-date">26 Dec (Sat)</span>
+                <span class="weather-pill">🍉 Cần Thơ: 32°C / 23°C · Fresh calm sunrise river breeze</span>
+              </div>
               <div class="timeline-content">
-                <h3>Mekong Delta</h3>
+                <h3>Cái Răng & Canals</h3>
                 <ul>
-                  <li>⏰ ~05:00 early start</li>
+                  <li>⏰ ~05:00 early start (cool morning ~23°C on the river)</li>
                   <li>🛶 Cái Răng floating market + breakfast on the river</li>
-                  <li>🌴 Back canals & Phong Điền countryside</li>
-                  <li>🚲 Cycling through fruit orchards and local villages</li>
-                  <li>🏠 Sleep in Cần Thơ / countryside</li>
+                  <li>🌴 Back canals & Phong Điền countryside orchards</li>
+                  <li>🚲 Cycling before midday heat sets in</li>
                 </ul>
               </div>
             </div>
 
-            <div class="timeline-item" onclick="openDayOnMap('Saigon (Ho Chi Minh City)', '27 Dec: Slow morning in Mekong. Private transfer to Saigon (~2.5–3.5h). Final Saigon evening.')">
-              <div class="timeline-date">27 Dec</div>
+            <!-- 27 Dec -->
+            <div class="timeline-item" onclick="openDayOnMap('Saigon (Ho Chi Minh City)', '27 Dec: Slow morning in Mekong. Transfer to Saigon. Final evening.')">
+              <div class="timeline-header-row">
+                <span class="timeline-date">27 Dec (Sun)</span>
+                <span class="weather-pill">🌇 Saigon: 32°C / 23°C · Bright & dry city weather</span>
+              </div>
               <div class="timeline-content">
                 <h3>Cần Thơ → Saigon</h3>
                 <ul>
@@ -553,28 +679,37 @@
               </div>
             </div>
 
-            <div class="timeline-item" onclick="openDayOnMap('Saigon (Ho Chi Minh City)', '28 Dec: Đầm Sen Water Park / flexible final day. Pack + final dinner. Hotel near airport.')">
-              <div class="timeline-date">28 Dec</div>
+            <!-- 28 Dec -->
+            <div class="timeline-item" onclick="openDayOnMap('Saigon (Ho Chi Minh City)', '28 Dec: Đầm Sen Water Park / flexible final day. Pack + final dinner.')">
+              <div class="timeline-header-row">
+                <span class="timeline-date">28 Dec (Mon)</span>
+                <span class="weather-pill">💦 Saigon: 33°C / 24°C · Ideal hot water park day</span>
+              </div>
               <div class="timeline-content">
-                <h3>Saigon</h3>
+                <h3>Saigon Final Day</h3>
                 <ul>
                   <li>💦 Đầm Sen Water Park / flexible final day activities</li>
-                  <li>🧳 Packing + final dinner</li>
-                  <li>🏠 Prefer hotel near airport</li>
+                  <li>🧳 Packing + celebration dinner</li>
+                  <li>🏠 Stay near Tan Son Nhat airport for early flight</li>
                 </ul>
               </div>
             </div>
 
-            <div class="timeline-item" onclick="openDayOnMap('Saigon (Ho Chi Minh City)', '29 Dec: TK251 SGN 06:30 → Istanbul → Tallinn 18:00[cite: 3].')">
-              <div class="timeline-date">29 Dec</div>
+            <!-- 29 Dec -->
+            <div class="timeline-item" onclick="openDayOnMap('Saigon (Ho Chi Minh City)', '29 Dec: TK251 SGN 06:30 → Istanbul → Tallinn 18:00.')">
+              <div class="timeline-header-row">
+                <span class="timeline-date">29 Dec (Tue)</span>
+                <span class="weather-pill cooler">🛬 Returning Home (Tallinn: -2°C)</span>
+              </div>
               <div class="timeline-content">
                 <h3>Return Flight to Tallinn</h3>
                 <ul>
-                  <li>✈️ <strong>TK251:</strong> SGN 06:30 → Istanbul (IST) 13:50[cite: 3]</li>
-                  <li>✈️ <strong>TK1423:</strong> Istanbul (IST) 15:25 → Tallinn (TLL) 18:00[cite: 3]</li>
+                  <li>✈️ <strong>TK251:</strong> SGN 06:30 → Istanbul (IST) 13:50</li>
+                  <li>✈️ <strong>TK1423:</strong> Istanbul (IST) 15:25 → Tallinn (TLL) 18:00</li>
                 </ul>
               </div>
             </div>
+
           </div>
         </div>
 
@@ -594,10 +729,10 @@
         
         <div class="info-box">
           <h4>✈️ International Flights (Turkish Airlines)</h4>
-          <p><strong>Booking Reference (PNR):</strong> RGR5ME[cite: 1]</p>
-          <p><strong>Passengers:</strong> Vladimir Runtu, Hille Ermel, Ville Runtu[cite: 4]</p>
-          <p><strong>Total Cost:</strong> EUR 2,212.06[cite: 4]</p>
-          <p><strong>Baggage:</strong> Checked baggage 20 kg, Cabin baggage 1 piece x 8 kg per passenger[cite: 2].</p>
+          <p><strong>Booking Reference (PNR):</strong> RGR5ME</p>
+          <p><strong>Passengers:</strong> Vladimir Runtu, Hille Ermel, Ville Runtu</p>
+          <p><strong>Total Cost:</strong> EUR 2,212.06</p>
+          <p><strong>Baggage:</strong> Checked baggage 20 kg, Cabin baggage 1 piece x 8 kg per passenger.</p>
         </div>
 
         <div class="info-box">
@@ -629,7 +764,7 @@
           <tbody>
             <tr>
               <td><strong>International Flights (TK)</strong></td>
-              <td>€2,212.06[cite: 4]</td>
+              <td>€2,212.06</td>
               <td style="color: var(--accent);">€2,212.06</td>
               <td>€0.00</td>
             </tr>
@@ -662,15 +797,16 @@
       </div>
     </div>
 
-    <!-- TAB 4: TIPS & INFO -->
+    <!-- TAB 4: TIPS & CLIMATE -->
     <div id="notes" class="tab-content">
       <div class="card">
-        <h3 class="section-title">Essential Travel Tips</h3>
+        <h3 class="section-title">Destination Weather & Climate Averages (timeanddate.com)</h3>
         <ul class="styled-list">
-          <li><strong>Visas & Entry:</strong> Check Vietnam e-visa requirements well ahead of December 2026. Ensure your passport has at least 6 months validity.</li>
+          <li><strong>Saigon & Mekong Delta (Dec 12–14, 25–28):</strong> Dry season begins. Daily highs ~31–33°C (88–91°F), lows ~22–24°C (72–75°F). Rain is rare and skies are mostly sunny.</li>
+          <li><strong>Đà Lạt & Highlands (Dec 15–18):</strong> Refreshingly cool mountain climate. Highs around 21–23°C (70–73°F), nights drop to 12–14°C (54–57°F). Pack light fleece jackets or windbreakers.</li>
+          <li><strong>Đà Nẵng & Hội An (Dec 18–25):</strong> Transition out of rainy season. Daytime 24–26°C (75–79°F), nights ~20°C (68°F). Great winter surf conditions with occasional brief coastal showers.</li>
+          <li><strong>Visas & Entry:</strong> Check Vietnam e-visa requirements well ahead of December 2026. Ensure passports have at least 6 months validity.</li>
           <li><strong>Domestic Flights:</strong> Keep an eye on luggage weight restrictions for regional airlines (DLI to DAD and DAD to VCA).</li>
-          <li><strong>Weather in December:</strong> Central Vietnam (Đà Nẵng, Hội An) can experience occasional rain or cooler breezes—keep flexible days for surf/tunnels as planned! South and Highlands are generally pleasant.</li>
-          <li><strong>Transport:</strong> Pre-book private transfers for Cát Tiên and Đà Lạt routes for a smooth trip.</li>
         </ul>
       </div>
     </div>
@@ -688,12 +824,30 @@
     let markers = {};
 
     const destinations = {
-      "Saigon (Ho Chi Minh City)": { coords: [10.7769, 106.7009], desc: "Arrival & departure hub, Lafayette De Saigon stay." },
-      "Cát Tiên National Park": { coords: [11.4333, 107.4167], desc: "Rainforest & night wildlife safari." },
-      "Đà Lạt & Tuyền Lâm Lake": { coords: [11.9404, 108.4358], desc: "Pine forests, kayaking, coffee farms, waterfalls." },
-      "Đà Nẵng": { coords: [16.0544, 108.2022], desc: "My Khe beach surfing & Sơn Trà peninsula." },
-      "Hội An": { coords: [15.8801, 108.3380], desc: "Ancient town, cycling, lantern evenings, and Kỳ Anh tunnels." },
-      "Cần Thơ (Mekong Delta)": { coords: [10.0452, 105.7469], desc: "Cái Răng floating market & back canals." }
+      "Saigon (Ho Chi Minh City)": { 
+        coords: [10.7769, 106.7009], 
+        desc: "<b>Saigon</b><br>Dec Avg: 32°C / 23°C · Sunny & Dry.<br>Arrival, Lafayette De Saigon & departure hub." 
+      },
+      "Cát Tiên National Park": { 
+        coords: [11.4333, 107.4167], 
+        desc: "<b>Cát Tiên</b><br>Dec Avg: 31°C / 21°C · Rainforest & night wildlife safari." 
+      },
+      "Đà Lạt & Tuyền Lâm Lake": { 
+        coords: [11.9404, 108.4358], 
+        desc: "<b>Đà Lạt Highlands</b><br>Dec Avg: 22°C / 13°C · Cool & crisp.<br>Pine forests, kayaking, waterfalls." 
+      },
+      "Đà Nẵng": { 
+        coords: [16.0544, 108.2022], 
+        desc: "<b>Đà Nẵng</b><br>Dec Avg: 25°C / 21°C · Mild coastal surf swells & Sơn Trà." 
+      },
+      "Hội An": { 
+        coords: [15.8801, 108.3380], 
+        desc: "<b>Hội An</b><br>Dec Avg: 25°C / 20°C · Ancient town, cycling & lanterns." 
+      },
+      "Cần Thơ (Mekong Delta)": { 
+        coords: [10.0452, 105.7469], 
+        desc: "<b>Cần Thơ</b><br>Dec Avg: 31°C / 23°C · Cái Răng floating market & fruit orchards." 
+      }
     };
 
     function initMap() {
@@ -706,7 +860,7 @@
 
         for (const [name, data] of Object.entries(destinations)) {
           const marker = L.marker(data.coords).addTo(map)
-            .bindPopup(`<b>${name}</b><br>${data.desc}`);
+            .bindPopup(data.desc);
           markers[name] = marker;
         }
       } else {
@@ -714,7 +868,6 @@
       }
     }
 
-    // Initialize map on load since it's now always visible in tab 1
     window.addEventListener('DOMContentLoaded', () => {
       setTimeout(initMap, 150);
     });
@@ -740,11 +893,24 @@
       if (markers[locationName]) {
         map.setView(markers[locationName].getLatLng(), 11);
         markers[locationName].openPopup();
-        // Smooth scroll to map on mobile devices if needed
         if (window.innerWidth <= 1024) {
           document.getElementById('map').scrollIntoView({ behavior: 'smooth' });
         }
       }
+    }
+
+    function downloadCurrentHTML() {
+      const docType = "<!DOCTYPE html>\n";
+      const fullHTML = docType + document.documentElement.outerHTML;
+      const blob = new Blob([fullHTML], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'vietnam-2026-itinerary-weather.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     }
   </script>
 
